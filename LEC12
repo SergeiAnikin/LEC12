@@ -1,0 +1,371 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+#include <windows.h> 
+
+using namespace std;
+
+struct Question {
+    string text;
+    vector<string> options;
+    int correctAnswer; 
+};
+
+struct GameSettings {
+    string playerName = "Игрок";
+    int questionCount = 10;
+    int colorScheme = 7; 
+};
+
+void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+int showMainMenu() { 
+    setlocale(LC_ALL, "Russian");
+    int choice;
+    system("cls"); 
+
+    setColor(11);
+    cout << "╔══════════════════════════════════════╗" << endl;
+    cout << "║           ВИКТОРИНА v1.0             ║" << endl;
+    cout << "╚══════════════════════════════════════╝" << endl;
+    setColor(7); 
+
+    cout << "\n════════════════ МЕНЮ ════════════════" << endl;
+    cout << " 1. Начать игру" << endl;
+    cout << " 2. Настройки" << endl;
+    cout << " 3. Правила" << endl;
+    cout << " 4. Выйти" << endl;
+    cout << "═══════════════════════════════════════" << endl;
+
+    cout << "\n[ + ] Выберите пункт: ";
+    cin >> choice;
+
+    return choice;
+}
+
+void showRules() {
+    setlocale(LC_ALL, "Russian");
+    system("cls");
+
+    setColor(10); 
+    cout << "╔══════════════════════════════════════╗" << endl;
+    cout << "║              ПРАВИЛА ИГРЫ            ║" << endl;
+    cout << "╚══════════════════════════════════════╝" << endl;
+    setColor(7);
+
+    cout << "\n════════════ ОСНОВНЫЕ ПРАВИЛА ════════════" << endl;
+    cout << " 1. Игрок получает +10 очков за правильный ответ" << endl;
+    cout << " 2. За каждый правильный ответ игрок проходит дальше" << endl;
+    cout << " 3. При неправильном ответе теряется 1 жизнь" << endl;
+    cout << " 4. Всего у игрока 3 жизни" << endl;
+    cout << " 5. Игра завершается при потере всех жизней" << endl;
+    cout << " 6. Игра завершается при ответе на все вопросы" << endl;
+    cout << "═══════════════════════════════════════════" << endl;
+
+    cout << "\n[ + ] Нажмите 0 для возврата в меню: ";
+    int back;
+    cin >> back;
+
+    while (back != 0) {
+        cout << "[ ! ] Нажмите 0 для возврата: ";
+        cin >> back;
+    }
+}
+
+void showSettings(GameSettings& settings) {
+    setlocale(LC_ALL, "Russian");
+    int choice;
+
+    do {
+        system("cls");
+
+        setColor(14); 
+        cout << "╔══════════════════════════════════════╗" << endl;
+        cout << "║              НАСТРОЙКИ               ║" << endl;
+        cout << "╚══════════════════════════════════════╝" << endl;
+        setColor(7);
+
+        cout << "\n═════════════ ТЕКУЩИЕ НАСТРОЙКИ ═════════════" << endl;
+        cout << " 1. Имя игрока: " << settings.playerName << endl;
+        cout << " 2. Количество вопросов: " << settings.questionCount << endl;
+        cout << " 3. Цветовая схема: " << settings.colorScheme << endl;
+        cout << "══════════════════════════════════════════════" << endl;
+
+        cout << "\n═══════════════ ИЗМЕНИТЬ ═══════════════" << endl;
+        cout << " 1. Изменить имя игрока" << endl;
+        cout << " 2. Изменить количество вопросов" << endl;
+        cout << " 3. Изменить цветовую схему" << endl;
+        cout << " 0. Вернуться в главное меню" << endl;
+        cout << "════════════════════════════════════════" << endl;
+
+        cout << "\n[ + ] Выберите пункт: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: {
+            cout << "[ + ] Введите новое имя игрока: ";
+            cin >> settings.playerName;
+            break;
+        }
+        case 2: {
+            int count;
+            cout << "[ + ] Выберите количество вопросов (8/10/12): ";
+            cin >> count;
+            if (count == 8 || count == 10 || count == 12) {
+                settings.questionCount = count;
+            }
+            else {
+                cout << "[ ! ] Недопустимое количество вопросов!" << endl;
+                system("pause");
+            }
+            break;
+        }
+        case 3: {
+            int color;
+            cout << "[ + ] Выберите цветовую схему:" << endl;
+            cout << "  1. Синий" << endl;
+            cout << "  2. Зеленый" << endl;
+            cout << "  3. Красный" << endl;
+            cout << "  4. Фиолетовый" << endl;
+            cout << "  5. Желтый" << endl;
+            cout << "  6. Белый (стандартный)" << endl;
+            cout << "[ + ] Ваш выбор: ";
+            cin >> color;
+
+            if (color >= 1 && color <= 6) {
+                settings.colorScheme = color;
+                
+                switch (color) {
+                case 1: setColor(9); break;  
+                case 2: setColor(10); break;
+                case 3: setColor(12); break; 
+                case 4: setColor(13); break; 
+                case 5: setColor(14); break; 
+                case 6: setColor(7); break;  
+                }
+                cout << "[ + ] Цветовая схема изменена!" << endl;
+                setColor(7); 
+                system("pause");
+            }
+            else {
+                cout << "[ ! ] Недопустимый выбор цвета!" << endl;
+                system("pause");
+            }
+            break;
+        }
+        case 0:
+            break;
+        default:
+            cout << "[ ! ] Неверный выбор!" << endl;
+            system("pause");
+        }
+    } while (choice != 0);
+}
+
+vector<Question> initializeQuestions(int count) {
+    setlocale(LC_ALL, "Russian");
+    vector<Question> questions;
+
+    vector<Question> allQuestions = {
+        {"Системный язык программирования?",
+         {"Python", "С#", "Ruby", "C++"}, 3},
+
+        {"Какой язык используется для веб-разработки?",
+         {"Java", "HTML", "C++", "Swift"}, 1},
+
+        {"Что такое API?",
+         {"Игровой движок", "Интерфейс программирования приложений", "База данных", "Язык программирования"}, 1},
+
+        {"Какой компанией был создан язык Java?",
+         {"Microsoft", "Apple", "Sun Microsystems", "Google"}, 2},
+
+        {"Что означает ООП?",
+         {"Объектно-ориентированное программирование", "Основные операции процессора",
+          "Операционная система ПК", "Объем оперативной памяти"}, 0},
+
+        {"Какой язык является интерпретируемым?",
+         {"C++", "Java", "Python", "C#"}, 2},
+
+        {"Что такое Git?",
+         {"Язык программирования", "Система контроля версий",
+          "Текстовый редактор", "Операционная система"}, 1},
+
+        {"Какой язык используется для стилизации веб-страниц?",
+         {"JavaScript", "HTML", "CSS", "PHP"}, 2},
+
+        {"Что такое SQL?",
+         {"Язык структурированных запросов", "Система управления сайтом",
+          "Серверный язык", "Фреймворк"}, 0},
+
+        {"Какой компании принадлежит язык Swift?",
+         {"Google", "Microsoft", "Apple", "Facebook"}, 2},
+
+        {"Что такое алгоритм?",
+         {"Язык программирования", "Последовательность действий для решения задачи",
+          "Тип данных", "Математическая формула"}, 1},
+
+        {"Какой тип данных используется для хранения целых чисел в C++?",
+         {"float", "char", "int", "string"}, 2}
+    };
+
+    srand(time(0));
+    for (int i = 0; i < count && i < allQuestions.size(); i++) {
+        questions.push_back(allQuestions[i]);
+    }
+
+    return questions;
+}
+
+void startGame(GameSettings settings) {
+    setlocale(LC_ALL, "Russian");
+    system("cls");
+
+    vector<Question> questions = initializeQuestions(settings.questionCount);
+    int lives = 3;
+    int score = 0;
+    int currentQuestion = 0;
+
+    switch (settings.colorScheme) {
+    case 1: setColor(9); break;
+    case 2: setColor(10); break;
+    case 3: setColor(12); break;
+    case 4: setColor(13); break;
+    case 5: setColor(14); break;
+    default: setColor(7); break;
+    }
+
+    cout << "╔══════════════════════════════════════╗" << endl;
+    cout << "║            НАЧАЛО ИГРЫ               ║" << endl;
+    cout << "╚══════════════════════════════════════╝" << endl;
+
+    setColor(7); 
+
+    while (currentQuestion < questions.size() && lives > 0) {
+        system("cls");
+
+        cout << "\n═══════════════ СТАТУС ═══════════════" << endl;
+        cout << " Игрок: " << settings.playerName
+            << " | жизни: " << lives
+            << " | очки: " << score << endl;
+        cout << "══════════════════════════════════════" << endl;
+   
+        Question q = questions[currentQuestion];
+        cout << "\n[ " << currentQuestion + 1 << " ] " << q.text << endl;
+        cout << endl;
+
+        char optionLetters[] = { 'A', 'B', 'C', 'D' };
+        for (int i = 0; i < 4; i++) {
+            cout << " [ " << optionLetters[i] << " ] " << q.options[i];
+            if (i % 2 == 0) {
+                cout << "\t\t";
+            }
+            else {
+                cout << endl;
+            }
+        }
+
+        char answer;
+        cout << "\n[ + ] Выбрать ответ: ";
+        cin >> answer;
+
+        int answerIndex = -1;
+        switch (toupper(answer)) {
+        case 'A': answerIndex = 0; break;
+        case 'B': answerIndex = 1; break;
+        case 'C': answerIndex = 2; break;
+        case 'D': answerIndex = 3; break;
+        default: answerIndex = -1;
+        }
+
+        if (answerIndex == q.correctAnswer) {
+            setColor(10); 
+            cout << "\n[ ✓ ] Правильно! +10 очков" << endl;
+            setColor(7);
+            score += 10;
+        }
+        else {
+            setColor(12); 
+            cout << "\n[ ✗ ] Неправильно! -1 жизнь" << endl;
+            cout << "[ ! ] Правильный ответ: "
+                << optionLetters[q.correctAnswer] << ". "
+                << q.options[q.correctAnswer] << endl;
+            setColor(7);
+            lives--;
+        }
+
+        currentQuestion++;
+
+        if (currentQuestion < questions.size() && lives > 0) {
+            cout << "\n[ + ] Следующий вопрос через 3 секунды..." << endl;
+            Sleep(3000); 
+        }
+    }
+
+    system("cls");
+
+    if (lives > 0) {
+        setColor(10); 
+        cout << "╔══════════════════════════════════════╗" << endl;
+        cout << "║            ПОБЕДА!                   ║" << endl;
+        cout << "╚══════════════════════════════════════╝" << endl;
+    }
+    else {
+        setColor(12); 
+        cout << "╔══════════════════════════════════════╗" << endl;
+        cout << "║            ИГРА ОКОНЧЕНА             ║" << endl;
+        cout << "╚══════════════════════════════════════╝" << endl;
+    }
+
+    setColor(7);
+    cout << "\n══════════════ ИТОГИ ═══════════════" << endl;
+    cout << " Игрок: " << settings.playerName << endl;
+    cout << " Отвечено вопросов: " << currentQuestion << "/" << settings.questionCount << endl;
+    cout << " Оставшиеся жизни: " << lives << endl;
+    cout << " Набранные очки: " << score << endl;
+    cout << "══════════════════════════════════════" << endl;
+
+    cout << "\n[ + ] Нажмите любую клавишу для возврата в меню...";
+    system("pause > nul");
+}
+
+int main() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    GameSettings settings;
+    bool running = true;
+
+    while (running) {
+        int choice = showMainMenu();
+
+        switch (choice) {
+        case 1:
+            startGame(settings);
+            break;
+        case 2:
+            showSettings(settings);
+            break;
+        case 3:
+            showRules();
+            break;
+        case 4:
+            system("cls");
+            setColor(14);
+            cout << "╔══════════════════════════════════════╗" << endl;
+            cout << "║   Спасибо за игру! До свидания!      ║" << endl;
+            cout << "╚══════════════════════════════════════╝" << endl;
+            setColor(7);
+            running = false;
+            break;
+        default:
+            cout << "[ ! ] Неверный выбор! Попробуйте снова." << endl;
+            system("pause");
+        }
+    }
+
+    return 0;
+}}
